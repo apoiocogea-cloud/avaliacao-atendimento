@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Avaliação de Atendimento – CRECI/MS</title>
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --azul-escuro: #0a1f44;
+    --azul-medio: #1a3a6e;
+    --azul-claro: #2563a8;
+    --azul-btn: #1e4fa3;
+    --dourado: #c9a84c;
+    --branco: #ffffff;
+    --cinza-claro: #e8edf5;
+    --cinza-texto: #b0bcd4;
+    --verde: #27ae60;
+    --vermelho: #e74c3c;
+    --sombra: 0 4px 24px rgba(0,0,0,0.35);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--azul-escuro);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--branco);
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  /* ===== TELA PRINCIPAL ===== */
+  #app {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative;
+    background: linear-gradient(160deg, #0a1f44 0%, #0d2a5e 60%, #0a1f44 100%);
+  }
+
+  /* ===== HEADER ===== */
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px 10px 22px;
+    background: rgba(10,31,68,0.95);
+    border-bottom: 2px solid var(--dourado);
+    min-height: 70px;
+    position: relative;
+    z-index: 10;
+  }
+
+  #menu-btn {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; gap: 5px;
+    padding: 6px; border-radius: 6px;
+    transition: background 0.2s;
+  }
+  #menu-btn:hover { background: rgba(255,255,255,0.08); }
+  #menu-btn span {
+    display: block; width: 28px; height: 3px;
+    background: var(--dourado); border-radius: 2px;
+  }
+
+  #logo-area {
+    display: flex; align-items: center; gap: 12px;
+    position: absolute; left: 50%; transform: translateX(-50%);
+  }
+  #logo-area img { height: 44px; filter: brightness(1.1); }
+  #logo-area .titulo {
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--dourado); letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  #header-right { width: 40px; }
+
+  /* ===== STEPS INDICATOR ===== */
+  #steps-bar {
+    display: flex; justify-content: center; align-items: center;
+    gap: 8px; padding: 12px 20px 6px;
+  }
+  .step-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.25);
+    transition: all 0.3s;
+  }
+  .step-dot.active {
+    background: var(--dourado);
+    border-color: var(--dourado);
+    box-shadow: 0 0 10px var(--dourado);
+    transform: scale(1.3);
+  }
+  .step-dot.done {
+    background: var(--verde);
+    border-color: var(--verde);
+  }
+
+  /* ===== CONTEÚDO DAS ABAS ===== */
+  #content {
+    flex: 1; overflow-y: auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    padding: 20px 24px 24px;
+  }
+
+  .aba { display: none; width: 100%; max-width: 700px; animation: fadeIn 0.35s ease; }
+  .aba.active { display: flex; flex-direction: column; align-items: center; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .aba-titulo {
+    font-size: 1.45rem; font-weight: 700;
+    color: var(--dourado); text-align: center;
+    margin-bottom: 6px; letter-spacing: 0.5px;
+  }
+  .aba-subtitulo {
+    font-size: 0.95rem; color: var(--cinza-texto);
+    text-align: center; margin-bottom: 22px;
+  }
+
+  /* ===== ABA 1 – IDENTIFICAÇÃO ===== */
+  .input-nome {
+    width: 100%; padding: 14px 18px;
+    font-size: 1.1rem; border-radius: 10px;
+    border: 2px solid var(--azul-claro);
+    background: rgba(255,255,255,0.07);
+    color: var(--branco); outline: none;
+    margin-bottom: 22px;
+    transition: border 0.2s;
+  }
+  .input-nome::placeholder { color: var(--cinza-texto); }
+  .input-nome:focus { border-color: var(--dourado); }
+
+  .label-secao {
+    font-size: 0.9rem; color: var(--cinza-texto);
+    align-self: flex-start; margin-bottom: 10px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  .atendentes-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px; width: 100%;
+  }
+  .btn-atendente {
+    padding: 14px 10px; border-radius: 12px;
+    border: 2px solid var(--azul-claro);
+    background: rgba(37,99,168,0.15);
+    color: var(--branco); font-size: 1rem; font-weight: 600;
+    cursor: pointer; text-align: center;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .btn-atendente:hover, .btn-atendente.selected {
+    background: var(--azul-btn);
+    border-color: var(--dourado);
+    box-shadow: 0 0 16px rgba(201,168,76,0.35);
+    transform: translateY(-2px);
+  }
+  .btn-atendente .avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--azul-medio);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 700; color: var(--dourado);
+    border: 2px solid var(--dourado);
+  }
+
+  /* ===== EMOJIS DE AVALIAÇÃO ===== */
+  .emoji-row {
+    display: flex; justify-content: center;
+    gap: 14px; flex-wrap: wrap; width: 100%;
+    margin-top: 10px;
+  }
+  .emoji-card {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; cursor: pointer;
+    padding: 16px 14px; border-radius: 16px;
+    border: 2px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    transition: all 0.22s;
+    min-width: 90px;
+  }
+  .emoji-card:hover, .emoji-card.selected {
+    border-color: var(--dourado);
+    background: rgba(201,168,76,0.12);
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 6px 20px rgba(201,168,76,0.25);
+  }
+  .emoji-card .emoji { font-size: 2.6rem; line-height: 1; }
+  .emoji-card .nota { font-size: 1.1rem; font-weight: 700; color: var(--dourado); }
+  .emoji-card .label { font-size: 0.78rem; color: var(--cinza-texto); text-align: center; }
+  .emoji-card.selected .label { color: var(--branco); }
+
+  /* ===== ABA 4 – SUGESTÃO ===== */
+  .textarea-sug {
+    width: 100%; min-height: 140px;
+    padding: 14px 16px; font-size: 1rem;
+    border-radius: 12px; border: 2px solid var(--azul-claro);
+    background: rgba(255,255,255,0.07);
+    color: var(--branco); resize: none; outline: none;
+    margin-bottom: 16px; transition: border 0.2s;
+    font-family: inherit;
+  }
+  .textarea-sug::placeholder { color: var(--cinza-texto); }
+  .textarea-sug:focus { border-color: var(--dourado); }
+
+  .btn-nada {
+    width: 100%; padding: 15px;
+    border-radius: 12px; border: 2px solid var(--azul-claro);
+    background: rgba(37,99,168,0.2);
+    color: var(--cinza-texto); font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-nada:hover {
+    background: var(--azul-btn); color: var(--branco);
+    border-color: var(--dourado);
+  }
+
+  .btn-enviar {
+    width: 100%; padding: 16px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--azul-btn), var(--azul-claro));
+    color: var(--branco); font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; margin-top: 10px;
+    box-shadow: 0 4px 16px rgba(30,79,163,0.5);
+    transition: all 0.2s;
+  }
+  .btn-enviar:hover {
+    background: linear-gradient(135deg, var(--dourado), #e0b84a);
+    color: var(--azul-escuro);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.5);
+  }
+
+  /* ===== ABA 5 – OBRIGADO ===== */
+  .obrigado-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center;
+    padding: 30px 20px; gap: 18px;
+  }
+  .obrigado-icon { font-size: 5rem; animation: pulse 1s infinite alternate; }
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.12); }
+  }
+  .obrigado-titulo {
+    font-size: 2rem; font-weight: 800;
+    color: var(--dourado); letter-spacing: 1px;
+  }
+  .obrigado-sub { font-size: 1.1rem; color: var(--cinza-texto); }
+  .countdown-bar-wrap {
+    width: 100%; max-width: 320px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px; height: 8px; overflow: hidden;
+    margin-top: 10px;
+  }
+  .countdown-bar {
+    height: 100%; background: var(--dourado);
+    border-radius: 20px;
+    transition: width 1s linear;
+  }
+  .countdown-txt { font-size: 0.9rem; color: var(--cinza-texto); }
+
+  /* ===== MENU LATERAL ===== */
+  #overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 100;
+  }
+  #overlay.open { display: block; }
+
+  #sidebar {
+    position: fixed; top: 0; left: -320px; width: 300px; height: 100%;
+    background: linear-gradient(180deg, #0d2a5e 0%, #0a1f44 100%);
+    border-right: 2px solid var(--dourado);
+    z-index: 101; transition: left 0.3s ease;
+    display: flex; flex-direction: column;
+    padding: 0 0 24px 0;
+    box-shadow: 4px 0 30px rgba(0,0,0,0.5);
+  }
+  #sidebar.open { left: 0; }
+
+  #sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #sidebar-header .s-titulo {
+    font-size: 1.1rem; font-weight: 700; color: var(--dourado);
+  }
+  #close-sidebar {
+    background: none; border: none; color: var(--cinza-texto);
+    font-size: 1.5rem; cursor: pointer; padding: 4px 8px;
+    border-radius: 6px; transition: background 0.2s;
+  }
+  #close-sidebar:hover { background: rgba(255,255,255,0.08); color: var(--branco); }
+
+  .menu-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 22px; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s;
+    font-size: 1rem; font-weight: 600; color: var(--branco);
+  }
+  .menu-item:hover { background: rgba(37,99,168,0.3); }
+  .menu-item .m-icon { font-size: 1.4rem; }
+  .menu-item .m-badge {
+    margin-left: auto; background: var(--dourado);
+    color: var(--azul-escuro); font-size: 0.72rem;
+    font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  }
+
+  /* ===== MODAIS ===== */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(160deg, #0d2a5e, #0a1f44);
+    border: 2px solid var(--dourado);
+    border-radius: 18px; padding: 28px 28px 24px;
+    width: 90%; max-width: 460px;
+    box-shadow: var(--sombra);
+    animation: fadeIn 0.3s ease;
+  }
+  .modal h2 { color: var(--dourado); font-size: 1.25rem; margin-bottom: 16px; }
+  .modal p { color: var(--cinza-texto); font-size: 0.95rem; margin-bottom: 16px; }
+  .modal input, .modal textarea {
+    width: 100%; padding: 12px 14px;
+    border-radius: 10px; border: 2px solid var(--azul-claro);
+    background: rgba(255,255,255,0.07);
+    color: var(--branco); font-size: 1rem; outline: none;
+    margin-bottom: 12px; font-family: inherit;
+    transition: border 0.2s;
+  }
+  .modal input:focus, .modal textarea:focus { border-color: var(--dourado); }
+  .modal input::placeholder, .modal textarea::placeholder { color: var(--cinza-texto); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-modal-ok {
+    flex: 1; padding: 13px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, var(--azul-btn), var(--azul-claro));
+    color: var(--branco); font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-modal-ok:hover { background: linear-gradient(135deg, var(--dourado), #e0b84a); color: var(--azul-escuro); }
+  .btn-modal-cancel {
+    flex: 1; padding: 13px; border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.15);
+    background: transparent; color: var(--cinza-texto);
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-modal-cancel:hover { border-color: var(--vermelho); color: var(--vermelho); }
+
+  .email-tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .email-tag {
+    background: rgba(37,99,168,0.4); border: 1px solid var(--azul-claro);
+    border-radius: 20px; padding: 5px 12px;
+    font-size: 0.85rem; color: var(--branco);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .email-tag button {
+    background: none; border: none; color: var(--cinza-texto);
+    cursor: pointer; font-size: 1rem; padding: 0; line-height: 1;
+  }
+  .email-tag button:hover { color: var(--vermelho); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--verde); color: #fff;
+    padding: 12px 28px; border-radius: 30px;
+    font-size: 1rem; font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    z-index: 300; opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; }
+  #toast.erro { background: var(--vermelho); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--azul-claro); border-radius: 3px; }
+
+  /* ===== DATA BADGE ===== */
+  #data-badge {
+    font-size: 0.8rem; color: var(--cinza-texto);
+    text-align: center; padding: 4px 0 2px;
+    letter-spacing: 0.5px;
+  }
+  #data-badge span { color: var(--dourado); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <button id="menu-btn" onclick="abrirMenu()" title="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div id="logo-area">
+      <!-- Logo CRECI/MS via URL oficial -->
+      <img src="https://www.crecims.gov.br/img/logos/logo_creci_ms.png"
+           onerror="this.style.display='none'; document.getElementById('logo-txt').style.display='block'"
+           alt="CRECI/MS" />
+      <div id="logo-txt" style="display:none; font-size:1.3rem; font-weight:800; color:var(--dourado);">CRECI/MS</div>
+      <div class="titulo">Avaliação de Atendimento</div>
+    </div>
+    <div id="header-right"></div>
+  </div>
+
+  <!-- DATA BADGE -->
+  <div id="data-badge">Coleta do dia: <span id="data-atual">—</span></div>
+
+  <!-- STEPS -->
+  <div id="steps-bar">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+    <div class="step-dot" id="dot-5"></div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div id="content">
+
+    <!-- ABA 1: IDENTIFICAÇÃO -->
+    <div class="aba active" id="aba-1">
+      <div class="aba-titulo">👤 Identificação</div>
+      <div class="aba-subtitulo">Informe seu nome e selecione o atendente</div>
+      <input class="input-nome" id="input-nome" type="text"
+             placeholder="Seu nome completo (opcional)" autocomplete="off" />
+      <div class="label-secao">Selecione o atendente:</div>
+      <div class="atendentes-grid" id="atendentes-grid">
+        <!-- gerado via JS -->
+      </div>
+    </div>
+
+    <!-- ABA 2: ATENDIMENTO -->
+    <div class="aba" id="aba-2">
+      <div class="aba-titulo">💬 Qualidade do Atendimento</div>
+      <div class="aba-subtitulo">O quão satisfeito(a) o(a) senhor(a) está com o atendimento recebido?</div>
+      <div class="emoji-row" id="emojis-atendimento">
+        <!-- gerado via JS -->
+      </div>
+    </div>
+
+    <!-- ABA 3: ESTRUTURA -->
+    <div class="aba" id="aba-3">
+      <div class="aba-titulo">🏢 Estrutura e Ambiente</div>
+      <div class="aba-subtitulo">Como você avalia a estrutura e o ambiente do CRECI/MS?</div>
+      <div class="emoji-row" id="emojis-estrutura">
+        <!-- gerado via JS -->
+      </div>
+    </div>
+
+    <!-- ABA 4: SUGESTÃO -->
+    <div class="aba" id="aba-4">
+      <div class="aba-titulo">📝 Sugestão ou Reclamação</div>
+      <div class="aba-subtitulo">Deseja deixar algum comentário? (opcional)</div>
+      <textarea class="textarea-sug" id="textarea-sug"
+                placeholder="Escreva aqui sua sugestão, elogio ou reclamação..."></textarea>
+      <button class="btn-enviar" onclick="enviarAvaliacao()">✅ Enviar Avaliação</button>
+      <button class="btn-nada" onclick="irAba(5)" style="margin-top:10px;">
+        🚫 Nada a acrescentar
+      </button>
+    </div>
+
+    <!-- ABA 5: OBRIGADO -->
+    <div class="aba" id="aba-5">
+      <div class="obrigado-wrap">
+        <div class="obrigado-icon">🎉</div>
+        <div class="obrigado-titulo">Obrigado pela sua avaliação!</div>
+        <div class="obrigado-sub">Sua opinião é muito importante para o CRECI/MS.</div>
+        <div class="countdown-bar-wrap">
+          <div class="countdown-bar" id="countdown-bar" style="width:100%"></div>
+        </div>
+        <div class="countdown-txt" id="countdown-txt">Reiniciando em 5 segundos...</div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<!-- ===== MENU LATERAL ===== -->
+<div id="overlay" onclick="fecharMenu()"></div>
+<div id="sidebar">
+  <div id="sidebar-header">
+    <span class="s-titulo">⚙️ Menu Administrativo</span>
+    <button id="close-sidebar" onclick="fecharMenu()">✕</button>
+  </div>
+  <div class="menu-item" onclick="abrirModalNovodia()">
+    <span class="m-icon">📅</span> Abrir Novo Dia
+  </div>
+  <div class="menu-item" onclick="abrirModalEncerrar()">
+    <span class="m-icon">📊</span> Encerrar Dia
+    <span class="m-badge" id="badge-avaliacoes">0</span>
+  </div>
+  <div class="menu-item" onclick="abrirModalEmails()">
+    <span class="m-icon">📧</span> Gerenciar E-mails
+  </div>
+  <div class="menu-item" onclick="abrirModalAtendentes()">
+    <span class="m-icon">👥</span> Gerenciar Atendentes
+  </div>
+</div>
+
+<!-- ===== MODAL: NOVO DIA ===== -->
+<div class="modal-bg" id="modal-novodia">
+  <div class="modal">
+    <h2>📅 Abrir Novo Dia</h2>
+    <p>Informe a data para iniciar uma nova coleta de avaliações. Os dados do dia anterior serão preservados.</p>
+    <input type="date" id="input-data-dia" />
+    <div class="modal-btns">
+      <button class="btn-modal-ok" onclick="confirmarNovodia()">Confirmar</button>
+      <button class="btn-modal-cancel" onclick="fecharModal('modal-novodia')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ENCERRAR DIA ===== -->
+<div class="modal-bg" id="modal-encerrar">
+  <div class="modal">
+    <h2>📊 Encerrar Dia</h2>
+    <p id="encerrar-info">Isso irá gerar o relatório do dia e enviar por e-mail para os destinatários cadastrados. Deseja continuar?</p>
+    <div class="modal-btns">
+      <button class="btn-modal-ok" onclick="encerrarDia()">Encerrar e Enviar</button>
+      <button class="btn-modal-cancel" onclick="fecharModal('modal-encerrar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: EMAILS ===== -->
+<div class="modal-bg" id="modal-emails">
+  <div class="modal">
+    <h2>📧 E-mails para Relatório</h2>
+    <p>Adicione os e-mails que receberão o relatório ao encerrar o dia.</p>
+    <div class="email-tag-list" id="email-tag-list"></div>
+    <input type="email" id="input-novo-email" placeholder="novo@email.com.br"
+           onkeydown="if(event.key==='Enter') adicionarEmail()" />
+    <div class="modal-btns">
+      <button class="btn-modal-ok" onclick="adicionarEmail()">Adicionar</button>
+      <button class="btn-modal-cancel" onclick="fecharModal('modal-emails')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ATENDENTES ===== -->
+<div class="modal-bg" id="modal-atendentes">
+  <div class="modal">
+    <h2>👥 Gerenciar Atendentes</h2>
+    <p>Adicione ou remova atendentes da lista de seleção.</p>
+    <div class="email-tag-list" id="atendentes-tag-list"></div>
+    <input type="text" id="input-novo-atendente" placeholder="Nome do atendente"
+           onkeydown="if(event.key==='Enter') adicionarAtendente()" />
+    <div class="modal-btns">
+      <button class="btn-modal-ok" onclick="adicionarAtendente()">Adicionar</button>
+      <button class="btn-modal-cancel" onclick="fecharModal('modal-atendentes')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  // ================= CONFIGURAÇÃO RELEVANTE =================
+  // Cole aqui a URL gerada no Passo 2 pelo Google Apps Script:
+  const URL_GOOGLE_SCRIPT = "https://script.google.com/macros/s/AKfycbxiFxrf623Ue5FyacJht3YUZDnK6SLqU7apeyVGyvIC2ZN2uT8XVlvlRsDugmUN_t-N/exec";
+
+  // ================= VARIÁVEIS DE ESTADO =================
+  let dadosDia = {
+    data: "",
+    avaliacoes: [], // Salva localmente caso o tablet perca o Wi-Fi temporariamente
+    emails: ["administrativo@crecims.gov.br"], // E-mails padrão iniciais
+    atendentes: ["Carlos Silva", "Ana Souza", "Roberto Lima", "Cláudia Reis"]
+  };
+
+  let avaliacaoAtual = { nome: "", atendente: "", notaAtendimento: 0, notaEstrutura: 0, comentario: "" };
+  let timerObrigado;
+
+  // Definições dos Emojis de 1 a 5
+  const emojisConfig = [
+    { nota: 1, emoji: "😡", label: "Péssimo" },
+    { nota: 2, emoji: "🙁", label: "Ruim" },
+    { nota: 3, emoji: "😐", label: "Bom" },
+    { nota: 4, emoji: "🙂", label: "Ótimo" },
+    { nota: 5, emoji: "🤩", label: "Excelente" }
+  ];
+
+  // ================= INICIALIZAÇÃO =================
+  window.onload = function() {
+    // Carrega dados salvos no tablet se existirem, senão usa o padrão
+    const salvos = localStorage.getItem("creci_dados_dia");
+    if (salvos) {
+      dadosDia = JSON.parse(salvos);
+    } else {
+      const hoje = new Date().toISOString().split('T')[0];
+      dadosDia.data = hoje;
+    }
+    
+    atualizarInterfaceGeral();
+    renderizarAtendentes();
+    renderizarEmojis();
+    irAba(1);
+  };
+
+  function atualizarInterfaceGeral() {
+    document.getElementById("data-atual").innerText = formatarData(dadosDia.data);
+    document.getElementById("badge-avaliacoes").innerText = dadosDia.avaliacoes.length;
+    localStorage.setItem("creci_dados_dia", JSON.stringify(dadosDia));
+  }
+
+  function formatarData(dataString) {
+    if(!dataString) return "—";
+    const partes = dataString.split("-");
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+  }
+
+  // ================= RENDERIZADORES COMPONENTES =================
+  function renderizarAtendentes() {
+    const grid = document.getElementById("atendentes-grid");
+    grid.innerHTML = "";
+    dadosDia.atendentes.forEach(nome => {
+      const btn = document.createElement("button");
+      btn.className = "btn-atendente";
+      const inicial = nome.charAt(0).toUpperCase();
+      btn.innerHTML = `<div class="avatar">${inicial}</div><span>${nome}</span>`;
+      btn.onclick = () => selecionarAtendente(nome, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderizarEmojis() {
+    const containerAtend = document.getElementById("emojis-atendimento");
+    const containerEstrut = document.getElementById("emojis-estrutura");
+    containerAtend.innerHTML = "";
+    containerEstrut.innerHTML = "";
+
+    emojisConfig.forEach(item => {
+      // Emojis Aba Atendimento
+      const cardA = criarCardEmoji(item, (nota) => {
+        avaliacaoAtual.notaAtendimento = nota;
+        setTimeout(() => irAba(3), 250);
+      });
+      containerAtend.appendChild(cardA);
+
+      // Emojis Aba Estrutura
+      const cardE = criarCardEmoji(item, (nota) => {
+        avaliacaoAtual.notaEstrutura = nota;
+        setTimeout(() => irAba(4), 250);
+      });
+      containerEstrut.appendChild(cardE);
+    });
+  }
+
+  function criarCardEmoji(item, onClickCallback) {
+    const card = document.createElement("div");
+    card.className = "emoji-card";
+    card.innerHTML = `
+      <div class="emoji">${item.emoji}</div>
+      <div class="nota">${item.nota}</div>
+      <div class="label">${item.label}</div>
+    `;
+    card.onclick = () => {
+      // Remove seleção visual dos irmãos
+      Array.from(card.parentNode.children).forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      onClickCallback(item.nota);
+    };
+    return card;
+  }
+
+  // ================= FLUXO DAS ABAS =================
+  function irAba(numeroAba) {
+    // Esconde todas as abas
+    document.querySelectorAll(".aba").forEach(aba => aba.classList.remove("active"));
+    // Reseta estados visuais de bolinhas
+    document.querySelectorAll(".step-dot").forEach((dot, idx) => {
+      dot.classList.remove("active", "done");
+      if (idx + 1 < numeroAba) dot.classList.add("done");
+      if (idx + 1 === numeroAba) dot.classList.add("active");
+    });
+
+    // Mostra aba alvo
+    const abaAlvo = document.getElementById(`aba-${numeroAba}`);
+    if (abaAlvo) abaAlvo.classList.add("active");
+
+    // Gatilho especial para Aba 5 (Obrigado / Reset)
+    if (numeroAba === 5) {
+      executarContagemRegressiva();
+    }
+  }
+
+  function selecionarAtendente(nome, elemento) {
+    document.querySelectorAll(".btn-atendente").forEach(b => b.classList.remove("selected"));
+    elemento.classList.add("selected");
+    
+    // Captura o nome digitado (opcional)
+    avaliacaoAtual.nome = document.getElementById("input-nome").value.trim() || "Anônimo";
+    avaliacaoAtual.atendente = nome;
+
+    // Transiciona direto para aba 2
+    setTimeout(() => irAba(2), 200);
+  }
+
+  function enviarAvaliacao() {
+    avaliacaoAtual.comentario = document.getElementById("textarea-sug").value.trim();
+    
+    // Guarda na lista local do dia
+    dadosDia.avaliacoes.push({ ...avaliacaoAtual });
+    atualizarInterfaceGeral();
+
+    // Tenta enviar em background para a planilha do Google Sheets
+    fetch(URL_GOOGLE_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "salvar",
+        dataDia: formatarData(dadosDia.data),
+        ...avaliacaoAtual
+      })
+    }).catch(err => console.log("Erro ao enviar dados para a nuvem (Sem internet). Salvo localmente.", err));
+
+    // Vai para a tela de agradecimento
+    irAba(5);
+  }
+
+  function executarContagemRegressiva() {
+    clearTimeout(timerObrigado);
+    const barra = document.getElementById("countdown-bar");
+    const txt = document.getElementById("countdown-txt");
+    let segundos = 5;
+
+    barra.style.transition = "none";
+    barra.style.width = "100%";
+    
+    // Força reflow do navegador para reiniciar animação da barra
+    barra.offsetHeight; 
+    barra.style.transition = "width 5s linear";
+    barra.style.width = "0%";
+
+    const intervalo = setInterval(() => {
+      segundos--;
+      txt.innerText = `Reiniciando em ${segundos} segundos...`;
+      if (segundos <= 0) {
+        clearInterval(intervalo);
+        resetaFormularioGeral();
+      }
+    }, 1000);
+  }
+
+  function resetaFormularioGeral() {
+    // Limpa campos da memória temporária da avaliação
+    avaliacaoAtual = { nome: "", atendente: "", notaAtendimento: 0, notaEstrutura: 0, comentario: "" };
+    document.getElementById("input-nome").value = "";
+    document.getElementById("textarea-sug").value = "";
+    
+    // Limpa seleções visuais das telas
+    document.querySelectorAll(".btn-atendente, .emoji-card").forEach(el => el.classList.remove("selected"));
+    
+    // Retorna para a aba inicial
+    irAba(1);
+  }
+
+  // ================= NAVEGAÇÃO INTERFACES & MENUS =================
+  function abrirMenu() {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("overlay").classList.add("open");
+  }
+  function fecharMenu() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("open");
+  }
+  function abrirModalNovodia() { fecharMenu(); document.getElementById("modal-novodia").classList.add("open"); document.getElementById("input-data-dia").value = dadosDia.data; }
+  function abrirModalEncerrar() { 
+    fecharMenu(); 
+    document.getElementById("modal-encerrar").classList.add("open");
+    document.getElementById("encerrar-info").innerText = `Isso irá gerar o relatório consolidadando as ${dadosDia.avaliacoes.length} avaliações do dia ${formatarData(dadosDia.data)} e enviará por e-mail.`;
+  }
+  function abrirModalEmails() { fecharMenu(); document.getElementById("modal-emails").classList.add("open"); renderizarTagsEmail(); }
+  function abrirModalAtendentes() { fecharMenu(); document.getElementById("modal-atendentes").classList.add("open"); renderizarTagsAtendentes(); }
+  function fecharModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  // ================= OPERAÇÕES DO MENU ADMINISTRATIVO =================
+  function confirmarNovodia() {
+    const novaData = document.getElementById("input-data-dia").value;
+    if(!novaData) return mostrarToast("Selecione uma data válida!", true);
+    
+    dadosDia.data = novaData;
+    dadosDia.avaliacoes = []; // Zera o contador de avaliações locais do dia
+    atualizarInterfaceGeral();
+    fecharModal("modal-novodia");
+    resetaFormularioGeral();
+    mostrarToast("Novo dia aberto com sucesso!");
+  }
+
+  function encerrarDia() {
+    if(dadosDia.emails.length === 0) {
+      return mostrarToast("Cadastre ao menos um e-mail antes de encerrar!", true);
+    }
+
+    mostrarToast("Enviando relatórios e encerrando...", false);
+
+    fetch(URL_GOOGLE_SCRIPT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "encerrar",
+        dataDia: formatarData(dadosDia.data),
+        emails: dadosDia.emails,
+        totalAvaliacoes: dadosDia.avaliacoes.length
+      })
+    }).then(() => {
+      mostrarToast("Dia encerrado e e-mail enviado!");
+      fecharModal("modal-encerrar");
+    }).catch(err => {
+      mostrarToast("Erro de conexão ao enviar e-mail.", true);
+    });
+  }
+
+  // Gerenciador de Lista de E-mails
+  function renderizarTagsEmail() {
+    const lista = document.getElementById("email-tag-list");
+    lista.innerHTML = "";
+    dadosDia.emails.forEach((email, idx) => {
+      lista.innerHTML += `<div class="email-tag">${email} <button onclick="removerEmail(${idx})">✕</button></div>`;
+    });
+  }
+  function adicionarEmail() {
+    const input = document.getElementById("input-novo-email");
+    const email = input.value.trim();
+    if(email && email.includes("@")) {
+      dadosDia.emails.push(email);
+      input.value = "";
+      renderizarTagsEmail();
+      atualizarInterfaceGeral();
+    }
+  }
+  function removerEmail(idx) {
+    dadosDia.emails.splice(idx, 1);
+    renderizarTagsEmail();
+    atualizarInterfaceGeral();
+  }
+
+  // Gerenciador de Lista de Atendentes
+  function renderizarTagsAtendentes() {
+    const lista = document.getElementById("atendentes-tag-list");
+    lista.innerHTML = "";
+    dadosDia.atendentes.forEach((nome, idx) => {
+      lista.innerHTML += `<div class="email-tag">${nome} <button onclick="removerAtendente(${idx})">✕</button></div>`;
+    });
+  }
+  function adicionarAtendente() {
+    const input = document.getElementById("input-novo-atendente");
+    const nome = input.value.trim();
+    if(nome) {
+      dadosDia.atendentes.push(nome);
+      input.value = "";
+      renderizarTagsAtendentes();
+      renderizarAtendentes();
+      atualizarInterfaceGeral();
+    }
+  }
+  function removerAtendente(idx) {
+    dadosDia.atendentes.splice(idx, 1);
+    renderizarTagsAtendentes();
+    renderizarAtendentes();
+    atualizarInterfaceGeral();
+  }
+
+  // Sistema de Feedback (Toast)
+  function mostrarToast(msg, erro = false) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.className = erro ? "show erro" : "show";
+    setTimeout(() => t.classList.remove("show"), 3500);
+  }
+</script>
+</body>
+</html>
